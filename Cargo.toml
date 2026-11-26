@@ -3,6 +3,11 @@ name = "simgrain"
 version = "0.1.0"
 edition = "2024"
 
+[package.metadata.wgsl-analyzer]
+edition = "2026_pre"
+package_manager = "cargo"
+root = "src/shaders"
+
 [dependencies]
 bytemuck = "1.25.2"
 glam = { version = "0.34.1", features = ["bytemuck"] }
