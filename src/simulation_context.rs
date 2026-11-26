@@ -12,6 +12,7 @@ pub struct SimulationContext {
     n_lines: u32,
     n_segments: u32,
     dt: f32,
+    t_max: f32,
 }
 
 impl SimulationContext {
@@ -48,6 +49,10 @@ impl SimulationContext {
     }
 
     pub fn dt(&self) -> f32 {
+        self.dt
+    }
+
+    pub fn t_max(&self) -> f32 {
         self.dt
     }
 }
