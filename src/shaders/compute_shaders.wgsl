@@ -1,10 +1,10 @@
-const K_n: f32 = 10000.0;
-const K_np: f32 = 10000.0;
-const K_s = 10000.0;
-const Beta = 0.001;
-const Alpha = 0.5;
-const MU = 0.1;
-const C = 10;
+const K_n: f32 = 100000.0;    // N/m
+const K_np: f32 = 200000.0;   // wall contact uses the full grain mass, 2x keeps the margin
+const K_s = 50000.0;          // true shear stiffness once you move to Cundall-Strack
+const Beta = 0.000001;        // restitution e ~ 0.8, glass on glass
+const Alpha = 0.0;
+const MU = 0.3;               // dry glass on glass
+const C = 0;
 // I = (2/5) * M * R * R
 
 struct Params {
@@ -86,7 +86,7 @@ fn collision_resolution(@builtin(global_invocation_id) gid: vec3<u32>) {
 @workgroup_size(64)
 fn kin_collision_resolution(@builtin(global_invocation_id) gid: vec3<u32>) {
     if (gid.x >= params.n_grains) { return; }
-    if (positions[gid.x].y > 0.5) {
+    if (positions[gid.x].y > 0.01) {
         for (var i: u32 = 0; i < params.n_planes; i += 1) {
             let relative_position = positions[gid.x] - planes[i].position;
             let true_normal = normalize(planes[i].normal);

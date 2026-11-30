@@ -12,8 +12,13 @@ pub struct Pipelines {
 }
 
 impl Pipelines {
-    pub fn new(device: &Device) -> Pipelines {
-        let compute_shader_module_desc = include_wgsl!("./shaders/compute_shaders.wgsl");
+    pub fn new(device: &Device, dim: u32) -> Pipelines {
+        let mut compute_shader_module_desc: ShaderModuleDescriptor<'_>;
+        if dim == 3 {
+            compute_shader_module_desc = include_wgsl!("./shaders/compute_shaders.wgsl");
+        } else {
+            compute_shader_module_desc = include_wgsl!("./shaders/compute_shaders_2D.wgsl");
+        }
         let compute_shader_module = device.create_shader_module(compute_shader_module_desc);
 
         let sim_params_buffer_entry = BindGroupLayoutEntry {

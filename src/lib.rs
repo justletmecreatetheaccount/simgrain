@@ -112,6 +112,10 @@ impl Simulator {
     pub fn sim_context(&self) -> &SimulationContext {
         &self.sim_context
     }
+
+    pub fn use_other_bg(&self) -> bool {
+        self.use_other_bg
+    }
 }
 
 #[cfg(test)]

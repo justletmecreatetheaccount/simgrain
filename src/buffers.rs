@@ -1,8 +1,8 @@
 use std::num::NonZero;
 
 use wgpu::{
-    BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayout, Buffer, BufferBinding,
-    BufferDescriptor, Device,
+    BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayout, Buffer, BufferDescriptor,
+    Device,
 };
 
 use crate::{
@@ -110,15 +110,16 @@ impl Buffers {
             let radii_offset = 0;
             let masses_offset = round_up(4 * simulation_context.n_grains() as u64, 256);
 
+            let lines_size = size_of::<Line>() as u64 * simulation_context.n_lines() as u64;
             let lines_offset = 0;
             let segments_offset = 0;
 
             BuffersLayout {
-                last_hot_elem_size: forces_size,
-                last_hot_elem_offset: forces_offset,
-                last_cold_elem_size: 0,
-                last_cold_elem_offset: 0,
-                last_kin_elem_size: 0,
+                last_hot_elem_size: moments_size,
+                last_hot_elem_offset: moments_offset,
+                last_cold_elem_size: 4 * simulation_context.n_grains() as u64,
+                last_cold_elem_offset: masses_offset,
+                last_kin_elem_size: lines_size,
                 last_kin_elem_offset: 0,
 
                 positions_offset,
@@ -151,7 +152,9 @@ impl Buffers {
         let hot_buffer_desc = BufferDescriptor {
             label: Some("Hot Buffer"),
             size: buffers_layout.last_hot_elem_offset + buffers_layout.last_hot_elem_size,
-            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+            usage: wgpu::BufferUsages::STORAGE
+                | wgpu::BufferUsages::COPY_DST
+                | wgpu::BufferUsages::COPY_SRC,
             mapped_at_creation: false,
         };
 
@@ -464,5 +467,13 @@ pub struct Plane {
     position: glam::Vec3,
     _padding: u32,
     normal: glam::Vec3,
+    _padding2: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct Line {
+    position: glam::Vec2,
+    angle: f32,
     _padding2: u32,
 }

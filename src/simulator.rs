@@ -45,7 +45,7 @@ impl SimulatorContext {
         )
         .expect("Could turn string to toml object");
 
-        let pipelines = Pipelines::new(&device);
+        let pipelines = Pipelines::new(&device, simulation_context.dim());
 
         let buffers = Buffers::new(&device, &simulation_context, pipelines.sim_bgl());
 
